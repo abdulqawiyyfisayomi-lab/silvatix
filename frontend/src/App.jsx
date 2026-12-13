@@ -56,7 +56,7 @@ function EventCard({ event, onSelect, isSaved, onSave }) {
 }
 
 function ArtistSlideshow({ onArtistSelect }) {
-  const artistsPerSlide = 6;
+  const artistsPerSlide = 12;
   const slides = Array.from({ length: Math.ceil(artists.length / artistsPerSlide) }, (_, index) =>
     artists.slice(index * artistsPerSlide, (index + 1) * artistsPerSlide),
   );
@@ -179,7 +179,7 @@ function HomePage() {
         <section className="marquee-band" aria-label="SILVATIX tagline"><div>YOUR CITY <span>✳</span> YOUR SOUND <span>✳</span> YOUR PEOPLE <span>✳</span> YOUR CITY <span>✳</span> YOUR SOUND <span>✳</span> YOUR PEOPLE <span>✳</span></div></section>
 
         <section className="content-section artists-section" id="artists">
-          <div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line" />Nigeria to the world</div><h2>Artists you <span>love.</span></h2></div><p className="section-aside">Explore Nigerian favourites and musicians from across the globe. Select an artist to find sample listings.</p></div>
+          <div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line" />Nigeria to the world</div><h2>Artists you <span>love.</span></h2></div><p className="section-aside">{artists.length} featured musicians, including {artists.filter((artist) => artist.origin === 'Nigeria').length} from Nigeria. Select an artist to find sample listings.</p></div>
           <ArtistSlideshow onArtistSelect={selectArtist} />
         </section>
 
