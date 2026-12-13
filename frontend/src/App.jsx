@@ -1,39 +1,20 @@
 import { useMemo, useState } from 'react';
-import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown, Globe2, Headphones, MapPin, Menu, Music2, Search, Sparkles, Ticket, X } from 'lucide-react';
-import { Link, Route, Routes } from 'react-router-dom';
-
-const eventSamples = [
-  { id: 'tems-london', artist: 'Tems', title: 'Live in London', city: 'London', country: 'United Kingdom', venue: 'The O2', date: 'JAN 15', fullDate: 'Friday, 15 January 2027', genre: 'Afrobeats', price: '£68', image: 'photo-1501386761578-eac5c94b800a', color: 'coral', featured: true },
-  { id: 'burna-manchester', artist: 'Burna Boy', title: 'The Live Experience', city: 'Manchester', country: 'United Kingdom', venue: 'Co-op Live', date: 'JAN 22', fullDate: 'Friday, 22 January 2027', genre: 'Afrobeats', price: '£74', image: 'photo-1459749411175-04bf5292ceea', color: 'orange' },
-  { id: 'sza-london', artist: 'SZA', title: 'An Evening with SZA', city: 'London', country: 'United Kingdom', venue: 'The O2', date: 'FEB 04', fullDate: 'Thursday, 4 February 2027', genre: 'R&B', price: '£82', image: 'photo-1506157786151-b8491531f063', color: 'purple' },
-  { id: 'dave-birmingham', artist: 'Dave', title: 'The Headline Show', city: 'Birmingham', country: 'United Kingdom', venue: 'Utilita Arena', date: 'FEB 12', fullDate: 'Friday, 12 February 2027', genre: 'Hip-hop', price: '£58', image: 'photo-1470229722913-7c0e2dbbafd3', color: 'blue' },
-  { id: 'dua-manchester', artist: 'Dua Lipa', title: 'Radical Optimism Night', city: 'Manchester', country: 'United Kingdom', venue: 'AO Arena', date: 'FEB 19', fullDate: 'Friday, 19 February 2027', genre: 'Pop', price: '£76', image: 'photo-1501386761578-eac5c94b800a', color: 'pink' },
-  { id: 'coldplay-london', artist: 'Coldplay', title: 'Live at Wembley', city: 'London', country: 'United Kingdom', venue: 'Wembley Stadium', date: 'MAR 06', fullDate: 'Saturday, 6 March 2027', genre: 'Rock', price: '£95', image: 'photo-1506157786151-b8491531f063', color: 'green' },
-];
-
-const genres = [
-  { name: 'Afrobeats', icon: '✳', className: 'genre-afro' },
-  { name: 'R&B', icon: '◒', className: 'genre-rnb' },
-  { name: 'Pop', icon: '✦', className: 'genre-pop' },
-  { name: 'Hip-hop', icon: '▰', className: 'genre-hiphop' },
-  { name: 'Rock', icon: '⚡', className: 'genre-rock' },
-  { name: 'Jazz', icon: '〰', className: 'genre-jazz' },
-];
-
-const artists = [
-  { name: 'Tems', genre: 'Afrobeats', tint: 'artist-lime', initials: 'T' },
-  { name: 'Burna Boy', genre: 'Afrobeats', tint: 'artist-orange', initials: 'BB' },
-  { name: 'SZA', genre: 'R&B', tint: 'artist-purple', initials: 'S' },
-  { name: 'Dave', genre: 'Hip-hop', tint: 'artist-blue', initials: 'D' },
-  { name: 'Dua Lipa', genre: 'Pop', tint: 'artist-pink', initials: 'DL' },
-  { name: 'Coldplay', genre: 'Rock', tint: 'artist-yellow', initials: 'C' },
-];
+import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown, Globe2, Headphones, Heart, MapPin, Menu, Music2, Search, Sparkles, Ticket, X } from 'lucide-react';
+import { Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import { artists, eventSamples, genres } from './data/events.js';
+import { AuthProvider, useAuth } from './auth/AuthContext.jsx';
+import { useFavorites } from './favorites/useFavorites.js';
+import AccountPage from './pages/AccountPage.jsx';
+import AuthPage from './pages/AuthPage.jsx';
+import EventDetailsPage from './pages/EventDetailsPage.jsx';
+import EventsPage from './pages/EventsPage.jsx';
 
 function Wordmark() {
   return <Link className="wordmark" to="/" aria-label="SILVATIX home">SILVA<span>TIX</span><b>.</b></Link>;
 }
 
 function Header({ onSearch }) {
+  const { user } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileQuery, setMobileQuery] = useState('');
   const submitMobileSearch = (event) => {
@@ -47,28 +28,28 @@ function Header({ onSearch }) {
       <div className="header-inner">
         <Wordmark />
         <nav className={`main-nav ${menuOpen ? 'nav-open' : ''}`} aria-label="Main navigation">
-          <a href="#events" onClick={() => setMenuOpen(false)}>Discover</a>
-          <a href="#artists" onClick={() => setMenuOpen(false)}>Artists</a>
-          <a href="#genres" onClick={() => setMenuOpen(false)}>Genres</a>
-          <a href="#about" onClick={() => setMenuOpen(false)}>How it works</a>
+          <Link to="/events" onClick={() => setMenuOpen(false)}>Discover</Link>
+          <Link to="/#artists" onClick={() => setMenuOpen(false)}>Artists</Link>
+          <Link to="/#genres" onClick={() => setMenuOpen(false)}>Genres</Link>
+          <Link to="/#about" onClick={() => setMenuOpen(false)}>How it works</Link>
           <form className="mobile-search" onSubmit={submitMobileSearch}>
             <Search size={17} aria-hidden="true" /><input value={mobileQuery} onChange={(event) => setMobileQuery(event.target.value)} placeholder="Artist, event or city" aria-label="Search events" /><button aria-label="Submit search"><ArrowRight size={17} /></button>
           </form>
         </nav>
-        <div className="header-actions"><button className="region-button" aria-label="Current region United Kingdom"><Globe2 size={16} /><span>UK / GBP</span><ChevronDown size={14} /></button><a className="header-login" href="#events">Sign in <ArrowUpRight size={14} /></a><button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button></div>
+        <div className="header-actions"><button className="region-button" aria-label="Current region United Kingdom"><Globe2 size={16} /><span>UK / GBP</span><ChevronDown size={14} /></button><Link className="header-login" to={user ? '/account' : '/login'}>{user ? 'My account' : 'Sign in'} <ArrowUpRight size={14} /></Link><button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button></div>
       </div>
     </header>
   );
 }
 
-function EventCard({ event, onSelect }) {
+function EventCard({ event, onSelect, isSaved, onSave }) {
   return (
     <article className="event-card">
       <button className="event-poster" onClick={() => onSelect(event)} aria-label={`View sample listing: ${event.artist} ${event.title}`} style={{ '--poster-image': `url(https://images.unsplash.com/${event.image}?auto=format&fit=crop&w=900&q=85)` }}>
         <span className="poster-date"><CalendarDays size={13} />{event.date}</span><span className="poster-arrow"><ArrowUpRight size={18} /></span>
         <span className={`poster-art ${event.color}`}><span>{event.artist.split(' ').map(word => word[0]).join('')}</span></span>
       </button>
-      <div className="event-card-copy"><div className="card-overline"><span>{event.genre}</span><span className="sample-label">SAMPLE</span></div><button className="event-title-button" onClick={() => onSelect(event)}><h3>{event.artist}</h3><span>{event.title}</span></button><div className="card-location"><MapPin size={14} /><span>{event.venue} · {event.city}</span></div><div className="event-price-row"><span>Tickets from <strong>{event.price}</strong></span><button className="card-arrow" onClick={() => onSelect(event)} aria-label={`View ${event.artist} sample event`}><ArrowRight size={17} /></button></div></div>
+      <div className="event-card-copy"><div className="card-overline"><span>{event.genre}</span><span className="sample-label">SAMPLE</span></div><button className="event-title-button" onClick={() => onSelect(event)}><h3>{event.artist}</h3><span>{event.title}</span></button><div className="card-location"><MapPin size={14} /><span>{event.venue} · {event.city}</span></div><div className="event-price-row"><span>Tickets from <strong>{event.price}</strong></span><button className={isSaved ? 'save-button saved' : 'save-button'} onClick={() => onSave?.(event.id)} aria-label={isSaved ? `Remove ${event.artist} from saved events` : `Save ${event.artist} event`}><Heart size={16} fill={isSaved ? 'currentColor' : 'none'} /></button><button className="card-arrow" onClick={() => onSelect(event)} aria-label={`View ${event.artist} sample event`}><ArrowRight size={17} /></button></div></div>
     </article>
   );
 }
@@ -89,6 +70,9 @@ function SampleDialog({ event, onClose }) {
 }
 
 function HomePage() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const { eventIds, toggleEvent } = useFavorites();
   const [search, setSearch] = useState('');
   const [activeGenre, setActiveGenre] = useState('All events');
   const [selectedEvent, setSelectedEvent] = useState(null);
@@ -155,7 +139,7 @@ function HomePage() {
         <section className="content-section events-section" id="events">
           <div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line" />Your next night out</div><h2>Find your <span>live.</span></h2></div><a className="all-link" href="#upcoming">Explore all shows <ArrowUpRight size={15} /></a></div>
           <div className="event-tools"><div className="filter-list" role="group" aria-label="Filter by genre"><button className={activeGenre === 'All events' ? 'genre-filter active' : 'genre-filter'} onClick={() => setActiveGenre('All events')}>All events <span>{eventSamples.length}</span></button>{genres.slice(0, 5).map(genre => <button key={genre.name} className={activeGenre === genre.name ? 'genre-filter active' : 'genre-filter'} onClick={() => setActiveGenre(genre.name)}>{genre.name}</button>)}</div><div className="result-count">{filteredEvents.length} sample {filteredEvents.length === 1 ? 'show' : 'shows'}</div></div>
-          {filteredEvents.length ? <div className="event-grid">{filteredEvents.slice(0, 3).map(event => <EventCard key={event.id} event={event} onSelect={setSelectedEvent} />)}</div> : <div className="empty-state"><Search size={22} /><strong>No shows match that search.</strong><span>Try another artist, city, or genre.</span><button onClick={() => {setSearch('');setMenuQuery('');setActiveGenre('All events')}}>Clear filters</button></div>}
+          {filteredEvents.length ? <div className="event-grid">{filteredEvents.slice(0, 3).map(event => <EventCard key={event.id} event={event} onSelect={setSelectedEvent} isSaved={eventIds.includes(event.id)} onSave={(id) => user ? toggleEvent(id) : navigate('/login?returnTo=%2F')} />)}</div> : <div className="empty-state"><Search size={22} /><strong>No shows match that search.</strong><span>Try another artist, city, or genre.</span><button onClick={() => {setSearch('');setMenuQuery('');setActiveGenre('All events')}}>Clear filters</button></div>}
           <div className="section-bottom-link"><a className="all-link" href="#upcoming">View the full calendar <ArrowRight size={16} /></a></div>
         </section>
 
@@ -186,6 +170,22 @@ function NotFound() {
   return <main className="not-found"><Wordmark /><p>404 — Nothing playing here.</p><h1>Wrong <span>stage.</span></h1><Link className="button" to="/">Back to SILVATIX <ArrowRight size={16} /></Link></main>;
 }
 
+function RequireAuth({ children }) {
+  const { user, loading } = useAuth();
+  if (loading) return <main className="auth-shell"><section className="auth-card"><h1>Loading your account…</h1></section></main>;
+  return user ? children : <Navigate to="/login?returnTo=%2Faccount" replace />;
+}
+
 export default function App() {
-  return <Routes><Route path="/" element={<HomePage />} /><Route path="*" element={<NotFound />} /></Routes>;
+  return <AuthProvider><Routes>
+    <Route path="/" element={<HomePage />} />
+    <Route path="/events" element={<EventsPage />} />
+    <Route path="/events/:id" element={<EventDetailsPage />} />
+    <Route path="/login" element={<AuthPage mode="login" />} />
+    <Route path="/signup" element={<AuthPage mode="signup" />} />
+    <Route path="/forgot-password" element={<AuthPage mode="forgot" />} />
+    <Route path="/auth/reset-password" element={<AuthPage mode="reset" />} />
+    <Route path="/account" element={<RequireAuth><AccountPage /></RequireAuth>} />
+    <Route path="*" element={<NotFound />} />
+  </Routes></AuthProvider>;
 }

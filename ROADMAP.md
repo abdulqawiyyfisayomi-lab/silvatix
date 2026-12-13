@@ -38,9 +38,25 @@ Homepage event listings and prices are clearly marked as illustrative until a ve
 
 ## Phase 4 — Customer features
 
-- [ ] Authentication: registration, login, email verification, password recovery, profile.
-- [ ] Discovery: browse, artist/event search, country/city/date/genre filters, sorting, event details.
-- [ ] Dashboard: profile, purchased tickets, upcoming and past events, downloads, favourites, saved events.
+### Authentication
+
+- [x] Customer registration, login, email verification, forgot password, and password reset through Supabase Auth.
+- [x] Customer profile basics (display name stored in Auth metadata).
+
+### Event discovery
+
+- [x] Browse and search sample concerts, musicians, venues, and cities.
+- [x] Filter by country, city, date, and music genre.
+- [x] Sort by popularity or date and view individual sample event details.
+
+### Customer dashboard
+
+- [x] Profile management basics.
+- [ ] Purchased tickets, upcoming events, and previous purchases (depend on the ticket/order flows).
+- [ ] Download tickets (depends on generated ticket records).
+- [x] Favourite musicians and saved events (stored locally until database tables are ready).
+
+Discovery entries and prices are illustrative sample content. Email verification and password recovery use Supabase Auth; email delivery and redirect URLs still need production configuration. Saved lists will move from browser storage to user-owned database records during the database phase.
 
 ## Phase 5 — Event organiser dashboard
 
@@ -107,7 +123,7 @@ Homepage event listings and prices are clearly marked as illustrative until a ve
 | Brand identity | ✅ Complete |
 | Project setup | ✅ Complete |
 | Homepage | ✅ Complete |
-| Customer features | ⬜ Not started |
+| Customer features | 🟡 In progress — ticket history and downloads depend on ticket/order records |
 | Organiser dashboard | ⬜ Not started |
 | Ticket system | ⬜ Not started |
 | Payments | ⬜ Not started |
