@@ -85,7 +85,8 @@ Discovery entries and prices are illustrative sample content. Email verification
 
 ## Phase 9 — Super admin dashboard
 
-- [ ] Admin authentication, dashboard statistics, and website settings.
+- [x] Admin authentication and secure admin role assignment for `abdulqawiyyfisayomi@gmail.com`.
+- [ ] Admin dashboard statistics and website settings.
 - [ ] Manage users, artists, organisers, events, ticket categories, payments, revenue, commissions, payouts, refunds, suspensions, and reports.
 
 ## Phase 10 — Database development
@@ -128,7 +129,7 @@ Discovery entries and prices are illustrative sample content. Email verification
 | Ticket system | ⬜ Not started |
 | Payments | ⬜ Not started |
 | QR verification | ⬜ Not started |
-| Admin dashboard | ⬜ Not started |
+| Admin dashboard | 🟡 In progress — secure admin role and console entry point are ready; management tools remain |
 | Database | ⬜ Not started |
 | Security | ⬜ Not started |
 | Testing | ⬜ Not started |

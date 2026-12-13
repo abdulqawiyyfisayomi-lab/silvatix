@@ -5,6 +5,7 @@ import { artists, eventSamples, genres } from './data/events.js';
 import { AuthProvider, useAuth } from './auth/AuthContext.jsx';
 import { useFavorites } from './favorites/useFavorites.js';
 import AccountPage from './pages/AccountPage.jsx';
+import AdminPage from './pages/AdminPage.jsx';
 import AuthPage from './pages/AuthPage.jsx';
 import EventDetailsPage from './pages/EventDetailsPage.jsx';
 import EventsPage from './pages/EventsPage.jsx';
@@ -36,7 +37,7 @@ function Header({ onSearch }) {
             <Search size={17} aria-hidden="true" /><input value={mobileQuery} onChange={(event) => setMobileQuery(event.target.value)} placeholder="Artist, event or city" aria-label="Search events" /><button aria-label="Submit search"><ArrowRight size={17} /></button>
           </form>
         </nav>
-        <div className="header-actions"><button className="region-button" aria-label="Current region United Kingdom"><Globe2 size={16} /><span>UK / GBP</span><ChevronDown size={14} /></button><Link className="header-login" to={user ? '/account' : '/login'}>{user ? 'My account' : 'Sign in'} <ArrowUpRight size={14} /></Link><button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button></div>
+        <div className="header-actions"><button className="region-button" aria-label="Current region United Kingdom"><Globe2 size={16} /><span>UK / GBP</span><ChevronDown size={14} /></button>{!user && <Link className="header-signup" to="/signup">Create account <ArrowUpRight size={14} /></Link>}<Link className="header-login" to={user ? '/account' : '/login'}>{user ? 'My account' : 'Sign in'} <ArrowUpRight size={14} /></Link><button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button></div>
       </div>
     </header>
   );
@@ -186,6 +187,7 @@ export default function App() {
     <Route path="/forgot-password" element={<AuthPage mode="forgot" />} />
     <Route path="/auth/reset-password" element={<AuthPage mode="reset" />} />
     <Route path="/account" element={<RequireAuth><AccountPage /></RequireAuth>} />
+    <Route path="/admin" element={<RequireAuth><AdminPage /></RequireAuth>} />
     <Route path="*" element={<NotFound />} />
   </Routes></AuthProvider>;
 }
