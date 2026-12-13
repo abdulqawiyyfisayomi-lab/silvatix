@@ -11,7 +11,7 @@ SILVATIX is being built as a worldwide concert and event ticket marketplace. The
 
 ## Local setup
 
-1. Copy `.env.example` to `.env` and fill in the values needed for the feature you are working on. Never commit `.env` or expose server-only keys in `VITE_*` variables.
+1. Copy `.env.example` to `.env` and fill in the values needed for the feature you are working on. The local `.env` is connected to the SILVATIX Supabase project. Never commit `.env` or expose server-only keys in `VITE_*` variables.
 2. Run `npm install`.
 3. Run `npm run dev` to start the Vite frontend and Express API.
 4. Open `http://localhost:5173`; the API health endpoint is `http://localhost:4000/api/health`.

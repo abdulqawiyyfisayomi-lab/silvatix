@@ -23,16 +23,18 @@ We will complete each phase before moving to the next, preserve existing working
 - [x] Create React project using Vite.
 - [x] Configure CSS, React Router, and required dependencies.
 - [x] Establish frontend and backend folder structure.
-- [ ] Connect the local Git repository to GitHub (local Git initialized; remote not configured yet).
+- [x] Set up local Git and connect the `silvatix` GitHub remote. Source upload remains in Phase 14.
 - [x] Create environment variable templates with server-only secrets separated from Vite values.
 - [x] Set up Express backend with Helmet, CORS, rate limiting, and a health endpoint.
 
 ## Phase 3 — Homepage
 
-- [ ] Navigation, SILVATIX logo, hero, and search.
-- [ ] Featured concerts, trending events, popular musicians, and upcoming concerts.
-- [ ] Music categories and event banners.
-- [ ] Newsletter subscription and footer.
+- [x] Navigation, SILVATIX logo, hero, and responsive event search.
+- [x] Featured sample concert, trending cards, popular musicians, and upcoming sample calendar.
+- [x] Music categories and featured event banner.
+- [x] Newsletter signup preview and footer.
+
+Homepage event listings and prices are clearly marked as illustrative until a verified inventory source is connected.
 
 ## Phase 4 — Customer features
 
@@ -103,8 +105,8 @@ We will complete each phase before moving to the next, preserve existing working
 | Phase | Status |
 |---|---|
 | Brand identity | ✅ Complete |
-| Project setup | 🟡 In progress — GitHub remote remains |
-| Homepage | ⬜ Not started |
+| Project setup | ✅ Complete |
+| Homepage | ✅ Complete |
 | Customer features | ⬜ Not started |
 | Organiser dashboard | ⬜ Not started |
 | Ticket system | ⬜ Not started |
