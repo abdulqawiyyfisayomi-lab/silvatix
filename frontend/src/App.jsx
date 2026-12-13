@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown, Globe2, Headphones, Heart, MapPin, Menu, Music2, Search, Sparkles, Ticket, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, Globe2, Headphones, Heart, MapPin, Menu, Music2, Search, Sparkles, Ticket, X } from 'lucide-react';
 import { Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { artists, eventSamples, genres } from './data/events.js';
 import { AuthProvider, useAuth } from './auth/AuthContext.jsx';
@@ -53,6 +53,38 @@ function EventCard({ event, onSelect, isSaved, onSave }) {
       <div className="event-card-copy"><div className="card-overline"><span>{event.genre}</span><span className="sample-label">SAMPLE</span></div><button className="event-title-button" onClick={() => onSelect(event)}><h3>{event.artist}</h3><span>{event.title}</span></button><div className="card-location"><MapPin size={14} /><span>{event.venue} · {event.city}</span></div><div className="event-price-row"><span>Tickets from <strong>{event.price}</strong></span><button className={isSaved ? 'save-button saved' : 'save-button'} onClick={() => onSave?.(event.id)} aria-label={isSaved ? `Remove ${event.artist} from saved events` : `Save ${event.artist} event`}><Heart size={16} fill={isSaved ? 'currentColor' : 'none'} /></button><button className="card-arrow" onClick={() => onSelect(event)} aria-label={`View ${event.artist} sample event`}><ArrowRight size={17} /></button></div></div>
     </article>
   );
+}
+
+function ArtistSlideshow({ onArtistSelect }) {
+  const artistsPerSlide = 6;
+  const slides = Array.from({ length: Math.ceil(artists.length / artistsPerSlide) }, (_, index) =>
+    artists.slice(index * artistsPerSlide, (index + 1) * artistsPerSlide),
+  );
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (paused || slides.length < 2) return undefined;
+    const timer = window.setInterval(() => {
+      setCurrentSlide((slide) => (slide + 1) % slides.length);
+    }, 5500);
+    return () => window.clearInterval(timer);
+  }, [paused, slides.length]);
+
+  const showSlide = (slide) => setCurrentSlide((slide + slides.length) % slides.length);
+  const visibleArtists = slides[currentSlide] || [];
+
+  return <div className="artist-slideshow" role="region" aria-roledescription="carousel" aria-label="Featured musicians" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false); }}>
+    <div className="artist-grid" aria-live="polite" aria-atomic="true">
+      {visibleArtists.map((artist) => <button className="artist-tile" key={artist.name} onClick={() => onArtistSelect(artist.name)} aria-label={`Search sample events for ${artist.name}`}><span className={`artist-art ${artist.tint}`}>{artist.initials}<ArrowUpRight size={15} /></span><span className="artist-name">{artist.name}</span><span className="artist-genre">{artist.genre}</span><span className="artist-origin">{artist.origin}</span></button>)}
+    </div>
+    <div className="artist-slide-controls" aria-label="Musician slideshow controls">
+      <button className="artist-slide-arrow" onClick={() => showSlide(currentSlide - 1)} aria-label="Previous musicians"><ChevronLeft size={18} /></button>
+      <div className="artist-slide-dots">{slides.map((_, index) => <button key={index} className={index === currentSlide ? 'artist-slide-dot active' : 'artist-slide-dot'} onClick={() => showSlide(index)} aria-label={`Show musician group ${index + 1}`} aria-current={index === currentSlide ? 'true' : undefined} />)}</div>
+      <span className="artist-slide-count">{String(currentSlide + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}</span>
+      <button className="artist-slide-arrow" onClick={() => showSlide(currentSlide + 1)} aria-label="Next musicians"><ChevronRight size={18} /></button>
+    </div>
+  </div>;
 }
 
 function SampleDialog({ event, onClose }) {
@@ -148,7 +180,7 @@ function HomePage() {
 
         <section className="content-section artists-section" id="artists">
           <div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line" />Nigeria to the world</div><h2>Artists you <span>love.</span></h2></div><p className="section-aside">Explore Nigerian favourites and musicians from across the globe. Select an artist to find sample listings.</p></div>
-          <div className="artist-grid">{artists.map(artist => <button className="artist-tile" key={artist.name} onClick={() => selectArtist(artist.name)}><span className={`artist-art ${artist.tint}`}>{artist.initials}<ArrowUpRight size={15} /></span><span className="artist-name">{artist.name}</span><span className="artist-genre">{artist.genre}</span><span className="artist-origin">{artist.origin}</span></button>)}</div>
+          <ArtistSlideshow onArtistSelect={selectArtist} />
         </section>
 
         <section className="genre-section" id="genres"><div className="genre-inner"><div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line" />Find your frequency</div><h2>Pick a <span>feeling.</span></h2></div><p className="section-aside">One tap to your kind of night.</p></div><div className="genre-grid">{genres.map(genre => <button className={`genre-card ${genre.className}`} key={genre.name} onClick={() => {setActiveGenre(genre.name);setSearch('');setMenuQuery('');document.getElementById('events')?.scrollIntoView({behavior:'smooth'});}}><span className="genre-symbol">{genre.icon}</span><span>{genre.name}</span><ArrowUpRight size={17} /></button>)}</div></div></section>
