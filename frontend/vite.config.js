@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
 
 export default defineConfig({
+  base: './',
   envDir: '..',
   build: {
     rollupOptions: {
@@ -15,6 +16,11 @@ export default defineConfig({
         login: resolve(process.cwd(), 'frontend/login.html'),
         signup: resolve(process.cwd(), 'frontend/signup.html'),
         payment: resolve(process.cwd(), 'frontend/payment.html'),
+        account: resolve(process.cwd(), 'frontend/account.html'),
+        admin: resolve(process.cwd(), 'frontend/admin.html'),
+        forgotPassword: resolve(process.cwd(), 'frontend/forgot-password.html'),
+        resetPassword: resolve(process.cwd(), 'frontend/reset-password.html'),
+        event: resolve(process.cwd(), 'frontend/event.html'),
       },
     },
   },

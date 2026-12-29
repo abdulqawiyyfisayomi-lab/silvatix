@@ -1,26 +1,62 @@
 import { artists, eventSamples, genres } from './data/events.js';
+import { artistPortraitOverrides } from './data/artist-images.js';
 import { providedConcerts } from './data/concerts.js';
 import { supabase } from './lib/supabase.js';
 import './styles.css';
 
 const app = document.querySelector('#app');
+const siteRoot = new URL(import.meta.env.BASE_URL, document.baseURI).pathname;
 const state = { user: null, loading: true, signupComplete: sessionStorage.getItem('silvatix:signup-complete') === 'true', favorites: { events: [], artists: [] }, liveEvents: [], search: '', genre: 'All events', artistSearch: '', artistGenre: 'All genres', artistOrigin: 'All origins', toastTimer: 0 };
 let sliderTimer = 0;
 let homeCarouselTimer = 0;
 let spotlightTimer = 0;
 let artistImageObserver;
-const homeCarouselImages = Array.from({ length: 6 }, (_, index) => `/home-images/concert-${index + 1}.jpg`);
+const homeCarouselImages = Array.from({ length: 6 }, (_, index) => `${siteRoot}home-images/concert-${index + 1}.jpg`);
 const artistPortraits = new Map();
 const artistPortraitRequests = new Map();
 const wikipediaTitles = { Dave: 'Dave (rapper)', Rema: 'Rema (musician)', 'Seyi Vibez': 'Seyi Vibez', BNXN: 'BNXN', 'Mr Eazi': 'Mr Eazi', 'Fireboy DML': 'Fireboy DML', 'Yemi Alade': 'Yemi Alade', 'Adekunle Gold': 'Adekunle Gold', 'Kizz Daniel': 'Kizz Daniel', 'Ayra Starr': 'Ayra Starr', Coldplay: 'Coldplay' };
-const artistPortraitOverrides = { 'Adekunle Gold': 'https://commons.wikimedia.org/wiki/Special:FilePath/Adekunle%20Gold%20from%20Lagos%20state.png?width=480', BelieverXXX: '/artist-images/believerxxx.jpg', Mavo: '/artist-images/mavo.jpg', Shoday: '/artist-images/shoday.jpg', 'Bella Shmurda': '/artist-images/bella-shmurda.jpg', 'Tee Dollar': '/artist-images/tee-dollar.jpg', 'Zerrry DL': '/artist-images/zerrry-dl.jpg', Rybeena: '/artist-images/rybeena.jpg', Muheez: '/artist-images/muheez.jpg', 'TML Vibez': '/artist-images/tml-vibez.jpg', 'Badboi OML': '/artist-images/badboi-oml.jpg', 'Attitude Rap': '/artist-images/attitude-rap.jpg', 'Lil Durk': '/artist-images/lil-durk.jpg', 'Lil Uzi Vert': '/artist-images/lil-uzi-vert.jpg', 'Lil Tecca': '/artist-images/lil-tecca.jpg', 'Lil Wayne': '/artist-images/lil-wayne.jpg', Zlatan: '/artist-images/zlatan.jpg', 'Lil Baby': '/artist-images/lil-baby.jpg', Lojay: '/artist-images/lojay.jpg', Fola: '/artist-images/fola.jpg', 'Young Jonn': '/artist-images/young-jonn.jpg', Olamide: '/artist-images/olamide.jpg', Asake: '/artist-images/asake.jpg', 'Kizz Daniel': '/artist-images/kizz-daniel.jpg', Phyno: '/artist-images/phyno.jpg', Teni: '/artist-images/teni.jpg', Oxlade: '/artist-images/oxlade.jpg', BNXN: '/artist-images/bnxn.jpg' };
 
 const escapeHtml = (value = '') => String(value).replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
 const money = (value) => escapeHtml(value);
-const route = () => (window.location.pathname.replace(/\.html$/i, '').replace(/\/$/, '') || '/');
+const route = () => {
+  const pathname = window.location.pathname.startsWith(siteRoot)
+    ? `/${window.location.pathname.slice(siteRoot.length)}`
+    : window.location.pathname;
+  const page = pathname.replace(/\/$/, '') || '/';
+  const pages = {
+    '/index.html': '/', '/home.html': '/home', '/events.html': '/events',
+    '/artists.html': '/artists', '/genres.html': '/genres',
+    '/how-it-works.html': '/how-it-works', '/login.html': '/login',
+    '/signup.html': '/signup', '/payment.html': '/payment',
+    '/account.html': '/account', '/admin.html': '/admin',
+    '/forgot-password.html': '/forgot-password', '/reset-password.html': '/auth/reset-password',
+  };
+  if (page === '/event.html') {
+    const eventId = new URLSearchParams(window.location.search).get('id');
+    return eventId ? `/events/${eventId}` : '/events';
+  }
+  return pages[page] || page;
+};
+const pageUrl = (path) => {
+  const url = new URL(path, window.location.href);
+  let pathname = url.pathname;
+  let page = pathname;
+  if (pathname === '/' || pathname === '/home' || pathname === '/home.html') page = '/home.html';
+  else if (pathname === '/events' || pathname === '/events.html') page = '/events.html';
+  else if (pathname.startsWith('/events/')) {
+    url.searchParams.set('id', decodeURIComponent(pathname.slice('/events/'.length)));
+    page = '/event.html';
+  } else if (pathname.startsWith('/artists/')) {
+    url.searchParams.set('artist', decodeURIComponent(pathname.slice('/artists/'.length)));
+    page = '/artists.html';
+  } else if (pathname === '/auth/reset-password') page = '/reset-password.html';
+  else if (!pathname.endsWith('.html')) page = `${pathname}.html`;
+  return `${siteRoot}${page.replace(/^\//, '')}${url.search}${url.hash}`;
+};
 const navigate = (path, replace = false) => {
-  if (replace) history.replaceState({}, '', path);
-  else history.pushState({}, '', path);
+  const destination = pageUrl(path);
+  if (replace) history.replaceState({}, '', destination);
+  else history.pushState({}, '', destination);
   render();
   window.scrollTo(0, 0);
 };
@@ -138,7 +174,10 @@ function artistProfilePage(slug) {
 }
 
 function requestArtistPortrait(name) {
-  if (artistPortraitOverrides[name]) return Promise.resolve(artistPortraitOverrides[name]);
+  if (artistPortraitOverrides[name]) {
+    const portrait = artistPortraitOverrides[name];
+    return Promise.resolve(portrait.startsWith('/') ? `${siteRoot}${portrait.replace(/^\//, '')}` : portrait);
+  }
   if (artistPortraits.has(name)) return Promise.resolve(artistPortraits.get(name));
   if (artistPortraitRequests.has(name)) return artistPortraitRequests.get(name);
   const title = wikipediaTitles[name] || name;
@@ -213,7 +252,8 @@ function loadArtistImages() {
 function eventMarkup(event, compact = false) {
   const saved = state.favorites.events.includes(event.id);
   const photoArtist = event.artist.split(/\s*(?:&|,)\s*/).map((name) => name.trim()).find((name) => artists.some((artist) => artist.name.toLowerCase() === name.toLowerCase())) || event.artist;
-  const eventImage = artistPortraitOverrides[photoArtist] || (event.image ? (event.isSample ? `https://images.unsplash.com/${event.image}?auto=format&fit=crop&w=900&q=85` : event.image) : 'https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=900&q=85');
+  const portrait = artistPortraitOverrides[photoArtist];
+  const eventImage = portrait ? (portrait.startsWith('/') ? `${siteRoot}${portrait.replace(/^\//, '')}` : portrait) : (event.image ? (event.isSample ? `https://images.unsplash.com/${event.image}?auto=format&fit=crop&w=900&q=85` : event.image) : 'https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=900&q=85');
   return `<article class="event-card ${compact ? 'event-card-compact' : ''}">
     <a class="event-poster" href="/events/${encodeURIComponent(event.id)}" data-nav aria-label="View ${escapeHtml(event.artist)} ${event.isSample ? 'sample event' : 'event'}"><img class="event-poster-image" src="${escapeHtml(eventImage)}" alt="" loading="lazy"><img class="event-artist-photo" data-artist-photo="${escapeHtml(photoArtist)}" alt="${escapeHtml(event.artist)}" loading="lazy">
       <span class="poster-date">${escapeHtml(event.date)}</span><span class="poster-arrow">↗</span><span class="poster-art ${escapeHtml(event.color)}">${escapeHtml(event.artist.split(' ').map((word) => word[0]).join(''))}</span>
@@ -782,7 +822,7 @@ app.addEventListener('submit', async (event) => {
     const password = form.elements.password?.value;
     if (['signup', 'reset'].includes(mode) && password !== form.elements.confirmPassword.value) throw new Error('Your passwords do not match.');
     if (mode === 'signup') {
-      const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: form.elements.name.value.trim() }, emailRedirectTo: `${location.origin}/` } });
+      const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: form.elements.name.value.trim() }, emailRedirectTo: `${location.origin}${siteRoot}` } });
       if (error) throw error;
       state.signupComplete = true;
       sessionStorage.setItem('silvatix:signup-complete', 'true');
@@ -795,7 +835,7 @@ app.addEventListener('submit', async (event) => {
       const returnTo = new URLSearchParams(location.search).get('returnTo');
       navigate(returnTo?.startsWith('/') && !returnTo.startsWith('//') ? returnTo : '/account', true);
     } else if (mode === 'forgot') {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/auth/reset-password` });
+      const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}${pageUrl('/auth/reset-password')}` });
       if (error) throw error;
       form.hidden = true;
       feedback.innerHTML = '<div class="auth-alert success" role="status">If an account exists for that email, a reset link is on its way.</div>';
