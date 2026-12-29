@@ -18,7 +18,11 @@ SILVATIX is being built as a worldwide concert and event ticket marketplace. The
 
 The frontend has no React runtime. Browser interactions, routes, and Supabase Auth use JavaScript modules.
 
-Provider integrations remain disabled until their credentials and eligibility are configured.
+Paystack checkout currently runs in test mode only. Add `PAYSTACK_SECRET_KEY` (an `sk_test_` key) and `SUPABASE_SERVICE_ROLE_KEY` to the local `.env` before using checkout. Keep both server-only.
+
+## Event listings
+
+Signed-in organisers submit an event with a ticket price, confirmed ticket quantity, and official event link. Admins review submissions in `/admin`; approved listings with ticket tiers can use Paystack test checkout. Sample cards are not purchasable. Paystack payment confirmation is verified server-side; individual digital ticket passes and live payment activation are separate follow-up steps.
 
 ## Commands
 
@@ -27,3 +31,9 @@ Provider integrations remain disabled until their credentials and eligibility ar
 - `npm run start:api` — production API process
 
 See [ROADMAP.md](./ROADMAP.md) for the phase checklist.
+
+## Full-stack deployment
+
+`render.yaml` defines one Node web service that builds and serves the frontend and runs the payment API on the same HTTPS origin. Connect this GitHub repository as a Render Blueprint and enter the Supabase URL, publishable key, server secret key, and Paystack test key as environment variables in Render. Do not commit these values.
+
+The existing GitHub Pages workflow can serve static files but cannot run the Express payment API. Use the Render service URL for the Paystack webhook destination: `https://<render-service-domain>/api/webhooks/paystack`. Add the webhook signing secret to `PAYSTACK_WEBHOOK_SECRET` in Render after creating the endpoint.

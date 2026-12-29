@@ -45,7 +45,7 @@ Homepage event listings and prices are clearly marked as illustrative until a ve
 
 ### Event discovery
 
-- [x] Browse and search sample concerts, musicians, venues, and cities.
+- [x] Browse and search sample previews and approved live event listings, musicians, venues, and cities.
 - [x] Filter by country, city, date, and music genre.
 - [x] Sort by popularity or date and view individual sample event details.
 
@@ -56,17 +56,20 @@ Homepage event listings and prices are clearly marked as illustrative until a ve
 - [ ] Download tickets (depends on generated ticket records).
 - [x] Favourite musicians and saved events (stored locally until database tables are ready).
 
-Discovery entries and prices are illustrative sample content. Email verification and password recovery use Supabase Auth; email delivery and redirect URLs still need production configuration. Saved lists will move from browser storage to user-owned database records during the database phase.
+Sample discovery entries and prices are illustrative. Approved live events are stored in Supabase. Email verification and password recovery use Supabase Auth; email delivery and redirect URLs still need production configuration. Saved lists remain in browser storage.
 
 ## Phase 5 — Event organiser dashboard
 
 - [ ] Organiser registration, login, verification, and profile.
-- [ ] Event creation, posters, artists, venues, dates, ticket tiers, inventory, publishing, editing, and cancellation.
+- [x] Signed-in users can submit an event, poster URL, price, and official ticket link for admin review.
+- [x] Admins can approve or reject submitted events; approved listings are public under row-level security.
+- [ ] Ticket tiers, inventory, organiser editing, and cancellation dashboard.
 - [ ] Sales, revenue, attendee management, and payout requests.
 
 ## Phase 6 — Ticket purchasing system
 
-- [ ] Ticket availability and regular, VIP, VVIP, and early-bird categories.
+- [x] Approved event detail pages link buyers to the organiser's official ticket checkout.
+- [ ] SILVATIX-managed ticket availability and regular, VIP, VVIP, and early-bird categories.
 - [ ] Quantity selection, cart, checkout, customer details, and order summary.
 - [ ] Payment confirmation, ticket generation, unique IDs, QR codes, downloads, and email delivery.
 
@@ -91,8 +94,8 @@ Discovery entries and prices are illustrative sample content. Email verification
 
 ## Phase 10 — Database development
 
-- [ ] Model users, customer and organiser profiles, artists, events, venues, ticket categories, tickets, orders, order items, payments, QR verification, payouts, refunds, reviews, favourites, and notifications.
-- [ ] Configure foreign keys, relationships, RLS, indexes, validation, and secure access policies.
+- [ ] Model customer and organiser profiles, artists, venues, ticket categories, tickets, orders, order items, payments, QR verification, payouts, refunds, reviews, favourites, and notifications.
+- [x] Create the event listing table, constraints, indexes, and row-level security for public published events, owner submissions, and admin review.
 
 ## Phase 11 — Additional features
 
@@ -124,13 +127,13 @@ Discovery entries and prices are illustrative sample content. Email verification
 | Brand identity | ✅ Complete |
 | Project setup | ✅ Complete — vanilla HTML/CSS/JavaScript frontend |
 | Homepage | ✅ Complete |
-| Customer features | 🟡 In progress — ticket history and downloads depend on ticket/order records |
-| Organiser dashboard | ⬜ Not started |
-| Ticket system | ⬜ Not started |
+| Customer features | 🟡 In progress — live listings are available; ticket history and downloads need direct checkout |
+| Organiser dashboard | 🟡 In progress — event submission and admin review are available |
+| Ticket system | 🟡 In progress — official organiser checkout links are supported |
 | Payments | ⬜ Not started |
 | QR verification | ⬜ Not started |
 | Admin dashboard | 🟡 In progress — secure admin role and console entry point are ready; management tools remain |
-| Database | ⬜ Not started |
+| Database | 🟡 In progress — event listings and access policies are live |
 | Security | ⬜ Not started |
 | Testing | ⬜ Not started |
 | Deployment | ⬜ Not started |
