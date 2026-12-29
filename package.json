@@ -12,7 +12,7 @@
     "dev:web": "vite frontend --config frontend/vite.config.js",
     "dev:api": "node --watch backend/server.js",
     "build": "vite build frontend --config frontend/vite.config.js",
-    "start": "node backend/server.js",
+    "start": "npm run build && node backend/server.js",
     "start:api": "node backend/server.js"
   },
   "dependencies": {
