@@ -2,7 +2,7 @@
 
 Discover. Book. Experience.
 
-SILVATIX is being built as a worldwide concert and event ticket marketplace. The existing `index.html` is the preserved static design prototype. The application scaffold lives in `frontend/` and `backend/`.
+SILVATIX is being built as a worldwide concert and event ticket marketplace. The frontend uses plain HTML, CSS, and JavaScript, served and bundled by Vite. The API lives in `backend/`.
 
 ## Requirements
 
@@ -15,6 +15,8 @@ SILVATIX is being built as a worldwide concert and event ticket marketplace. The
 2. Run `npm install`.
 3. Run `npm run dev` to start the Vite frontend and Express API.
 4. Open `http://localhost:5173`; the API health endpoint is `http://localhost:4000/api/health`.
+
+The frontend has no React runtime. Browser interactions, routes, and Supabase Auth use JavaScript modules.
 
 Provider integrations remain disabled until their credentials and eligibility are configured.
 

@@ -2,7 +2,7 @@
 
 **Tagline:** Discover. Book. Experience.  
 **Purpose:** Worldwide concert and event ticket marketplace.  
-**Stack:** React + Vite, Node.js + Express, Supabase, Paystack + Stripe.
+**Stack:** HTML, CSS, and JavaScript + Vite; Node.js + Express; Supabase; Paystack + Stripe.
 
 We will complete each phase before moving to the next, preserve existing working features, and test major features as they are built. This checklist tracks implementation progress; the initial static prototype is a design artifact, not a production ticketing service.
 
@@ -19,9 +19,9 @@ We will complete each phase before moving to the next, preserve existing working
 
 ## Phase 2 — Project setup
 
-- [x] Confirm/install Node.js and required VS Code extensions (Node 25.2.1; ESLint, Prettier, and React snippets are available in VS Code).
-- [x] Create React project using Vite.
-- [x] Configure CSS, React Router, and required dependencies.
+- [x] Confirm/install Node.js and required VS Code extensions (Node 25.2.1; ESLint and Prettier are available in VS Code).
+- [x] Set up the HTML, CSS, and JavaScript frontend using Vite.
+- [x] Configure responsive CSS and browser-based page routing.
 - [x] Establish frontend and backend folder structure.
 - [x] Set up local Git and connect the `silvatix` GitHub remote. Source upload remains in Phase 14.
 - [x] Create environment variable templates with server-only secrets separated from Vite values.
@@ -122,7 +122,7 @@ Discovery entries and prices are illustrative sample content. Email verification
 | Phase | Status |
 |---|---|
 | Brand identity | ✅ Complete |
-| Project setup | ✅ Complete |
+| Project setup | ✅ Complete — vanilla HTML/CSS/JavaScript frontend |
 | Homepage | ✅ Complete |
 | Customer features | 🟡 In progress — ticket history and downloads depend on ticket/order records |
 | Organiser dashboard | ⬜ Not started |
