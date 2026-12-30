@@ -6,6 +6,8 @@ import './styles.css';
 
 const app = document.querySelector('#app');
 const siteRoot = new URL(import.meta.env.BASE_URL, document.baseURI).pathname;
+const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+const apiUrl = (path) => `${apiBaseUrl}${path}`;
 const state = { user: null, loading: true, signupComplete: sessionStorage.getItem('silvatix:signup-complete') === 'true', favorites: { events: [], artists: [] }, liveEvents: [], search: '', genre: 'All events', artistSearch: '', artistGenre: 'All genres', artistOrigin: 'All origins', toastTimer: 0 };
 let sliderTimer = 0;
 let homeCarouselTimer = 0;
@@ -463,6 +465,10 @@ async function paymentReturnPage() {
 async function refreshPaymentStatus() {
   const result = document.querySelector('[data-payment-result]');
   const reference = new URLSearchParams(location.search).get('reference');
+  if (!apiBaseUrl) {
+    if (result) result.textContent = 'Online checkout will be available after the SILVATIX API is deployed.';
+    return;
+  }
   if (!result || !reference || !supabase) return;
   const { data: { session } } = await supabase.auth.getSession();
   if (!session?.access_token) {
@@ -471,7 +477,7 @@ async function refreshPaymentStatus() {
   }
   for (let attempt = 0; attempt < 4; attempt += 1) {
     try {
-      const response = await fetch(`/api/payments/${encodeURIComponent(reference)}`, { headers: { Authorization: `Bearer ${session.access_token}` } });
+      const response = await fetch(apiUrl(`/api/payments/${encodeURIComponent(reference)}`), { headers: { Authorization: `Bearer ${session.access_token}` } });
       const order = await response.json();
       if (!response.ok) throw new Error(order.error || 'Could not load the order.');
       if (order.status === 'paid') {
@@ -796,7 +802,8 @@ app.addEventListener('submit', async (event) => {
       }
       const { data: { session } } = await supabase.auth.getSession();
       if (!session?.access_token) throw new Error('Please sign in again before checkout.');
-      const result = await fetch('/api/checkout/paystack', {
+      if (!apiBaseUrl) throw new Error('Online checkout is not connected yet. The SILVATIX API must be deployed first.');
+      const result = await fetch(apiUrl('/api/checkout/paystack'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
         body: JSON.stringify({ ticketTypeId: form.elements.ticketTypeId.value, quantity: Number(form.elements.quantity.value) }),
